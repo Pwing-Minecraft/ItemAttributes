@@ -22,6 +22,9 @@ public class SlotsLoreCreator extends LoreCreator {
     @ConfigOption(name = "display", description = "The display for rendering slots.", required = true)
     private String display;
 
+    @ConfigOption(name = "empty-display", description = "The display for rendering empty slots. Defaults to the display.")
+    private String emptyDisplay;
+
     @ConfigOption(name = "footer", description = "The header to display after the slots.")
     private String footer;
 
@@ -44,7 +47,8 @@ public class SlotsLoreCreator extends LoreCreator {
         }
 
         for (SlotHolder slot : slots) {
-            Component renderedTemplate = item.renderFromTemplate(this.display);
+            String display = slot.isEmpty() && this.emptyDisplay != null ? this.emptyDisplay : this.display;
+            Component renderedTemplate = item.renderFromTemplate(display);
             Component slotInfo;
             if (slot.isEmpty()) {
                 slotInfo = viewer == null ? Messages.SLOT_EMPTY.toComponent() : Messages.SLOT_EMPTY.toComponent(viewer);
