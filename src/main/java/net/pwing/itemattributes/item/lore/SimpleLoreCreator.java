@@ -37,33 +37,26 @@ public class SimpleLoreCreator extends LoreCreator {
                 .toList();
 
         // Remove lines outside the range
+        int size = list.size();
+        int min = 0;
+        int max = size;
         if (this.range != null) {
-            int min = this.range.getMin();
-            int max = this.range.getMax();
-            int size = list.size();
-
-            if (min < 0) {
-                min = 0;
-            }
-            if (max > size) {
-                max = size;
-            }
-
-            List<Component> subList = new ArrayList<>(list.subList(min, max));
-
-            // If the displayed sublist includes the first item in the list
-            if (this.header != null && min == 0 && size > 0) {
-                subList.addFirst(item.renderFromTemplate(this.header));
-            }
-
-            // If the displayed sublist includes the last item in the list
-            if (this.footer != null && max == size && max > min) {
-                subList.addLast(item.renderFromTemplate(this.footer));
-            }
-
-            return subList;
+            min = Math.max(this.range.getMin(), 0);
+            max = Math.min(this.range.getMax(), size);
         }
 
-        return list;
+        List<Component> subList = new ArrayList<>(list.subList(min, max));
+
+        // If the displayed sublist includes the first item in the list
+        if (this.header != null && min == 0 && size > 0) {
+            subList.addFirst(item.renderFromTemplate(this.header));
+        }
+
+        // If the displayed sublist includes the last item in the list
+        if (this.footer != null && max == size && max > min) {
+            subList.addLast(item.renderFromTemplate(this.footer));
+        }
+
+        return subList;
     }
 }
