@@ -12,7 +12,7 @@ val supportedVersions = listOf(
 )
 
 group = "net.pwing.itemattributes"
-version = "1.0.3"
+version = "1.0.4-SNAPSHOT"
 
 java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(21))

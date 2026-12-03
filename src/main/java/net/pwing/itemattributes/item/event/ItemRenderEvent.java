@@ -2,6 +2,7 @@ package net.pwing.itemattributes.item.event;
 
 import net.kyori.adventure.text.Component;
 import net.pwing.itemattributes.item.AttributableItem;
+import org.bukkit.Bukkit;
 import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
@@ -15,6 +16,7 @@ public class ItemRenderEvent extends Event {
     private List<Component> renderedLines;
 
     public ItemRenderEvent(AttributableItem item, List<Component> renderedLines) {
+        super(!Bukkit.isPrimaryThread());
         this.item = item;
         this.renderedLines = renderedLines;
     }

@@ -4,6 +4,7 @@ import net.pwing.itemattributes.ItemAttributes;
 import net.pwing.itemattributes.item.AttributableItem;
 import net.pwing.itemattributes.item.ItemManager;
 import net.pwing.itemattributes.item.ItemTemplate;
+import net.pwing.itemattributes.item.event.SlotCombineEvent;
 import net.pwing.itemattributes.message.TextUtils;
 import net.pwing.itemattributes.requirement.ItemRequirement;
 import org.bukkit.Bukkit;
@@ -332,6 +333,13 @@ public class SlotManager {
                     return null; // Socket requirement is not met
                 }
             }
+        }
+
+        // Fourth (and a half) step: Let other plugins veto the combination
+        SlotCombineEvent combineEvent = new SlotCombineEvent(attributableItem, slotCreator, slotsToCreate, viewer, validation);
+        Bukkit.getPluginManager().callEvent(combineEvent);
+        if (combineEvent.isCancelled()) {
+            return null;
         }
 
         // If we are just validating the result, don't bother re-rendering or

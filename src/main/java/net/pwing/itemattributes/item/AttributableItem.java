@@ -14,6 +14,7 @@ import net.pwing.itemattributes.item.renderer.replacer.TextReplacer;
 import net.pwing.itemattributes.item.slot.SlotHolder;
 import net.pwing.itemattributes.item.tier.ItemTier;
 import net.pwing.itemattributes.message.TextUtils;
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
@@ -133,6 +134,7 @@ public class AttributableItem {
         } else {
             event = new ItemRenderEvent(this, lore);
         }
+        Bukkit.getPluginManager().callEvent(event);
 
         meta.setLore(event.getRenderedLines().stream().map(TextUtils::toLegacy).toList());
         this.itemStack.setItemMeta(meta);
