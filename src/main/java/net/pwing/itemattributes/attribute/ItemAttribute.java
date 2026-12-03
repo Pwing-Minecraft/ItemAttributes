@@ -42,6 +42,9 @@ public class ItemAttribute {
     @ConfigOption(name = "requirements", description = "The requirements to apply the attribute.", contextProvider = AnyItemRequirementContextProvider.class)
     private List<ItemRequirement<?>> requirements;
 
+    @ConfigOption(name = "priority", description = "Where the attribute shows with the priority sort order. Higher shows first; defaults to 0.")
+    private int priority;
+
     public String getId() {
         return this.id;
     }
@@ -78,6 +81,10 @@ public class ItemAttribute {
         return this.attribute;
     }
 
+    public int getPriority() {
+        return this.priority;
+    }
+
     public List<ItemRequirement<?>> getAllRequirements() {
         return this.requirements == null ? List.of() : List.copyOf(this.requirements);
     }
@@ -101,6 +108,7 @@ public class ItemAttribute {
         private List<SlotGroup> slots;
         private AttributeApplicator.Builder attribute;
         private List<ItemRequirement<?>> requirements;
+        private int priority;
 
         public Builder id(String id) {
             this.id = id;
@@ -147,6 +155,11 @@ public class ItemAttribute {
             return this;
         }
 
+        public Builder priority(int priority) {
+            this.priority = priority;
+            return this;
+        }
+
         public ItemAttribute build() {
             Preconditions.checkNotNull(this.id, "The id of the attribute cannot be null.");
             Preconditions.checkNotNull(this.name, "The name of the attribute cannot be null.");
@@ -167,6 +180,7 @@ public class ItemAttribute {
             itemAttribute.slots = this.slots;
             itemAttribute.attribute = this.attribute.attribute(itemAttribute).build();
             itemAttribute.requirements = this.requirements == null ? List.of() : this.requirements;
+            itemAttribute.priority = this.priority;
             return itemAttribute;
         }
     }

@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.function.BiFunction;
 
 public class AttributesLoreCreator extends LoreCreator {
 
@@ -32,7 +31,7 @@ public class AttributesLoreCreator extends LoreCreator {
             return List.of();
         }
 
-        attributes.sort((entry1, entry2) -> this.sortOrder.sorter(entry1.getKey(), entry1.getValue()).compare(entry1.getKey(), entry2.getKey()));
+        attributes.sort(this.sortOrder.comparator());
 
         List<Component> lines = new ArrayList<>();
         if (this.header != null) {
@@ -55,17 +54,22 @@ public class AttributesLoreCreator extends LoreCreator {
     }
 
     public enum SortOrder {
-        ALPHABETICAL((attribute, value) -> Comparator.comparing(ItemAttribute::getName)),
-        HIGHEST_FIRST((attribute, value) -> Comparator.comparing((ItemAttribute a) -> value.doubleValue()).reversed());
+        ALPHABETICAL(Comparator.comparing(entry -> entry.getKey().getName())),
+        HIGHEST_FIRST(Comparator.comparingDouble((Map.Entry<ItemAttribute, Number> entry) -> entry.getValue().doubleValue()).reversed()),
+        /**
+         * By each attribute's configured {@code priority}, highest first; equal priorities alphabetically.
+         */
+        PRIORITY(Comparator.comparingInt((Map.Entry<ItemAttribute, Number> entry) -> entry.getKey().getPriority()).reversed()
+                .thenComparing(entry -> entry.getKey().getName()));
 
-        private final BiFunction<ItemAttribute, Number, Comparator<ItemAttribute>> sorter;
+        private final Comparator<Map.Entry<ItemAttribute, Number>> comparator;
 
-        SortOrder(BiFunction<ItemAttribute, Number, Comparator<ItemAttribute>> sorter) {
-            this.sorter = sorter;
+        SortOrder(Comparator<Map.Entry<ItemAttribute, Number>> comparator) {
+            this.comparator = comparator;
         }
 
-        public Comparator<ItemAttribute> sorter(ItemAttribute attribute, Number value) {
-            return sorter.apply(attribute, value);
+        public Comparator<Map.Entry<ItemAttribute, Number>> comparator() {
+            return this.comparator;
         }
     }
 }
