@@ -3,6 +3,8 @@ package net.pwing.itemattributes.item.lore;
 import me.redned.config.ConfigOption;
 import net.kyori.adventure.text.Component;
 import net.pwing.itemattributes.item.AttributableItem;
+import net.pwing.itemattributes.item.renderer.ItemRenderer;
+import net.pwing.itemattributes.item.renderer.replacer.ComponentReplacer;
 import net.pwing.itemattributes.item.slot.SlotHolder;
 import net.pwing.itemattributes.message.Messages;
 import org.bukkit.entity.Player;
@@ -50,7 +52,12 @@ public class SlotsLoreCreator extends LoreCreator {
                 slotInfo = slot.getSlotInfo(item);
             }
 
-            lines.add(renderedTemplate.replaceText(builder -> builder.matchLiteral("%slot_info%").replacement(slotInfo)));
+            Component line = renderedTemplate.replaceText(builder -> builder.matchLiteral("%slot_info%").replacement(slotInfo));
+            for (ItemRenderer renderer : ItemRenderer.RENDERERS) {
+                line = renderer.renderSlot(line, slot, item, new ComponentReplacer(line));
+            }
+
+            lines.add(line);
         }
 
         if (this.footer != null) {
